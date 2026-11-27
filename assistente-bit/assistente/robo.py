@@ -48,7 +48,7 @@ class Robo:
         self.balao = tk.Toplevel(raiz)
         self.balao.overrideredirect(True)
         self.balao.attributes("-topmost", True)
-        self.texto_balao = tk.Label(self.balao, bg="#fffbe6", fg="#222", wraplength=280,
+        self.texto_balao = tk.Label(self.balao, bg="#fffbe6", fg="#123b5c", wraplength=280,
                                     justify="left", font=("Segoe UI", 11),
                                     padx=10, pady=6, relief="solid", bd=1)
         self.texto_balao.pack()
@@ -146,49 +146,86 @@ class Robo:
         self.balao.geometry(f"+{bx}+{by}")
 
     def _desenhar(self, andando):
+        """Bit roraimense: cores da bandeira de Roraima (azul, branco, verde,
+        a linha vermelha e a estrela amarela), o Monte Roraima no peito e
+        uma bandeirinha do estado no lugar da antena."""
         c = self.canvas
         c.delete("all")
         pulo = -abs(math.sin(self.feliz * 0.4)) * 10 if self.feliz else 0
         balanco = math.sin(self.angulo_roda * 2) * 1.5 if andando else 0
         oy = pulo + balanco
 
-        # antena com luz piscando
-        luz = "#ff4d4d" if (self.piscar // 15) % 2 else "#ffd24d"
-        c.create_line(55, 14 + oy, 55, 28 + oy, width=3, fill="#555")
-        c.create_oval(49, 6 + oy, 61, 18 + oy, fill=luz, outline="#333")
+        azul, verde, vermelho, amarelo = "#2b8fd6", "#1f9d55", "#d62828", "#ffd60a"
+        contorno = "#123b5c"
 
-        # cabeça
-        c.create_rectangle(25, 28 + oy, 85, 70 + oy, fill="#6ec6ff", outline="#1e5f8c", width=2)
+        # mastro com a bandeirinha de Roraima (tremula mais quando anda/comemora)
+        forca = 3 if (andando or self.feliz) else 1
+        onda = math.sin(self.piscar * 0.35) * forca
+        c.create_line(55, 4 + oy, 55, 28 + oy, width=2, fill="#6b4f2a")
+        bx, by, bl, ba = 56, 4 + oy, 30, 18          # posição e tamanho da bandeira
+        faixa = ba / 3
+
+        def pano(y0, y1, cor):
+            c.create_polygon(bx, y0, bx + bl, y0 + onda, bx + bl, y1 + onda, bx, y1,
+                             fill=cor, outline="")
+        pano(by, by + faixa, azul)
+        pano(by + faixa, by + 2 * faixa, "white")
+        pano(by + 2 * faixa, by + ba, verde)
+        c.create_line(bx, by + 2 * faixa, bx + bl, by + 2 * faixa + onda,
+                      fill=vermelho, width=2)
+        self._estrela(bx + bl / 2, by + faixa + onda / 2, 4.5, amarelo)
+        c.create_polygon(bx, by, bx + bl, by + onda, bx + bl, by + ba + onda, bx, by + ba,
+                         fill="", outline="#555")
+
+        # cabeça azul-céu
+        c.create_rectangle(25, 28 + oy, 85, 70 + oy, fill=azul, outline=contorno, width=2)
         # olhos
         if self.piscar > 112:
-            c.create_line(38, 47 + oy, 50, 47 + oy, width=3, fill="#123")
-            c.create_line(60, 47 + oy, 72, 47 + oy, width=3, fill="#123")
+            c.create_line(38, 47 + oy, 50, 47 + oy, width=3, fill="#0b2239")
+            c.create_line(60, 47 + oy, 72, 47 + oy, width=3, fill="#0b2239")
         else:
             for cx in (44, 66):
-                c.create_oval(cx - 8, 39 + oy, cx + 8, 55 + oy, fill="white", outline="#123")
+                c.create_oval(cx - 8, 39 + oy, cx + 8, 55 + oy, fill="white", outline="#0b2239")
                 px = cx + self.olhar * 3
-                c.create_oval(px - 3, 44 + oy, px + 3, 50 + oy, fill="#123")
+                c.create_oval(px - 3, 44 + oy, px + 3, 50 + oy, fill="#0b2239")
         # boca
         if self.feliz:
             c.create_arc(42, 52 + oy, 68, 66 + oy, start=180, extent=180,
-                         style="arc", width=2, outline="#123")
+                         style="arc", width=2, outline="#0b2239")
         else:
-            c.create_line(46, 61 + oy, 64, 61 + oy, width=2, fill="#123")
+            c.create_line(46, 61 + oy, 64, 61 + oy, width=2, fill="#0b2239")
 
-        # corpo
-        c.create_rectangle(32, 72 + oy, 78, 104 + oy, fill="#ffb347", outline="#a0601a", width=2)
-        c.create_oval(48, 80 + oy, 62, 94 + oy, fill="#fff0d9", outline="#a0601a")
-        # braço (aceno quando comemora)
+        # corpo: branco em cima, verde embaixo, separados pela linha vermelha
+        c.create_rectangle(32, 72 + oy, 78, 104 + oy, fill="white", outline=contorno, width=2)
+        c.create_rectangle(33, 93 + oy, 77, 103 + oy, fill=verde, outline="")
+        c.create_line(33, 93 + oy, 77, 93 + oy, fill=vermelho, width=2)
+        # Monte Roraima no peito: o tepui de topo reto, com a estrela brilhando
+        c.create_polygon(37, 93 + oy, 42, 84 + oy, 44, 80 + oy, 64, 80 + oy,
+                         67, 84 + oy, 73, 93 + oy, fill="#4a6b3a", outline="#2f4625")
+        c.create_line(44, 80 + oy, 64, 80 + oy, fill="#2f4625", width=2)
+        brilho = 3.5 + (1.5 * abs(math.sin(self.feliz * 0.3)) if self.feliz else 0)
+        self._estrela(54, 75 + oy, brilho, amarelo)
+
+        # braços (aceno com a mão direita quando comemora)
         aceno = math.sin(self.feliz * 0.5) * 12 if self.feliz else 0
-        c.create_line(78, 80 + oy, 96, 72 + oy - aceno, width=4, fill="#a0601a")
-        c.create_line(32, 80 + oy, 18, 94 + oy, width=4, fill="#a0601a")
+        c.create_line(78, 80 + oy, 96, 72 + oy - aceno, width=4, fill=contorno)
+        c.create_line(32, 80 + oy, 18, 94 + oy, width=4, fill=contorno)
 
-        # rodas (o Bit anda de rodas)
+        # rodas verdes (o Bit anda de rodas)
         for cx in (38, 72):
             cy = 112
-            c.create_oval(cx - 13, cy - 13, cx + 13, cy + 13, fill="#333", outline="#111")
-            c.create_oval(cx - 4, cy - 4, cx + 4, cy + 4, fill="#aaa")
+            c.create_oval(cx - 13, cy - 13, cx + 13, cy + 13, fill="#263238", outline="#111")
+            c.create_oval(cx - 9, cy - 9, cx + 9, cy + 9, fill=verde, outline="")
+            c.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=amarelo)
             for k in range(3):
                 a = self.angulo_roda + k * 2 * math.pi / 3
-                c.create_line(cx, cy, cx + 11 * math.cos(a), cy + 11 * math.sin(a),
-                              fill="#aaa", width=2)
+                c.create_line(cx, cy, cx + 9 * math.cos(a), cy + 9 * math.sin(a),
+                              fill="white", width=2)
+
+    def _estrela(self, cx, cy, raio, cor):
+        pontos = []
+        for i in range(10):
+            r = raio if i % 2 == 0 else raio * 0.45
+            a = -math.pi / 2 + i * math.pi / 5
+            pontos += [cx + r * math.cos(a), cy + r * math.sin(a)]
+        self.canvas.create_polygon(pontos, fill=cor, outline="#b8860b")
