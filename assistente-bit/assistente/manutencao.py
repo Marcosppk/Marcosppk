@@ -112,8 +112,8 @@ def alertas(cfg, m=None):
 
 
 # ------------------------------------------------------------------ ações
-def limpar_temporarios(idade_horas=24):
-    """Apaga arquivos temporários antigos. Retorna (bytes_liberados, n_arquivos)."""
+def pastas_temporarias():
+    """Pastas de arquivos temporários do sistema."""
     pastas = {tempfile.gettempdir()}
     if EH_WINDOWS:
         pastas.add(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "Temp"))
@@ -122,6 +122,12 @@ def limpar_temporarios(idade_horas=24):
             pastas.add(os.path.join(local, "Temp"))
             pastas.add(os.path.join(local, r"Microsoft\Windows\INetCache"))
             pastas.add(os.path.join(local, "CrashDumps"))
+    return pastas
+
+
+def limpar_temporarios(idade_horas=24, pastas=None):
+    """Apaga arquivos temporários antigos. Retorna (bytes_liberados, n_arquivos)."""
+    pastas = set(pastas if pastas is not None else pastas_temporarias())
     # trava de segurança: só mexe em pastas que são claramente temporárias
     # (olha o nome da própria pasta, não o caminho inteiro)
     pastas = {p for p in pastas

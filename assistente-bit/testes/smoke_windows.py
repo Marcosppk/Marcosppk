@@ -146,6 +146,13 @@ def _():
         return f"mensagem: {erro}"
 
 
+@verificar("Biblioteca do microfone (sounddevice) carregada")
+def _():
+    from assistente import microfone
+    assert microfone.sounddevice is not None, "sounddevice não carregou"
+    return f"tem microfone neste servidor: {microfone.existe_microfone()}"
+
+
 @verificar("Microfone ausente: escuta desativada sem erro")
 def _():
     from assistente.config import PADRAO

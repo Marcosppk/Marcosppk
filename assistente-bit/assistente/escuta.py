@@ -17,6 +17,7 @@ import threading
 import time
 
 from .fala import bip
+from .microfone import criar_microfone
 from .texto import normalizar
 
 try:
@@ -28,7 +29,8 @@ JANELA_DIRETA_S = 10   # depois do atalho, quanto tempo espera a pessoa falar
 
 
 class Escuta:
-    def __init__(self, cfg, fala):
+    def __init__(self, cfg, fala, fabrica_microfone=criar_microfone):
+        self._microfone = fabrica_microfone
         self.cfg = cfg
         self.fala = fala
         self.disponivel = sr is not None
@@ -41,7 +43,7 @@ class Escuta:
             self.reconhecedor.dynamic_energy_threshold = True
             self.reconhecedor.pause_threshold = 1.0  # tolera pausas na fala
             try:
-                with sr.Microphone() as fonte:
+                with self._microfone() as fonte:
                     self.reconhecedor.adjust_for_ambient_noise(fonte, duration=1)
             except Exception as erro:
                 print(f"[escuta] Microfone indisponível: {erro}")
@@ -61,7 +63,7 @@ class Escuta:
             return None
 
     def _gravar(self, timeout):
-        with sr.Microphone() as fonte:
+        with self._microfone() as fonte:
             return self.reconhecedor.listen(
                 fonte, timeout=timeout, phrase_time_limit=self.cfg["tempo_max_frase"])
 

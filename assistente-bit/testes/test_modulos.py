@@ -104,7 +104,7 @@ def criar_escuta(monkeypatch, frases):
     sr = SrFalso(frases)
     monkeypatch.setattr(escuta, "sr", sr)
     fala = FalaFalsa()
-    return escuta.Escuta(dict(PADRAO), fala), fala, sr
+    return escuta.Escuta(dict(PADRAO), fala, fabrica_microfone=sr.Microphone), fala, sr
 
 
 def test_escuta_continua_com_palavra_de_ativacao(monkeypatch):
@@ -295,9 +295,8 @@ def test_limpeza_so_apaga_temporarios_antigos(monkeypatch, tmp_path):
     antigo = time.time() - 3 * 86400
     os.utime(velho, (antigo, antigo))
     os.utime(velho_sub, (antigo, antigo))
-    monkeypatch.setattr(manutencao.tempfile, "gettempdir", lambda: str(temp))
     monkeypatch.setattr(manutencao, "_registrar", lambda t: None)
-    liberado, quantos = manutencao.limpar_temporarios(24)
+    liberado, quantos = manutencao.limpar_temporarios(24, pastas=[str(temp)])
     assert quantos == 2 and liberado == 2000
     assert novo.exists() and not velho.exists() and not (temp / "sub").exists()
 
@@ -309,9 +308,8 @@ def test_limpeza_recusa_pasta_que_nao_e_temporaria(monkeypatch, tmp_path):
     arq.write_text("importante")
     antigo = time.time() - 30 * 86400
     os.utime(arq, (antigo, antigo))
-    monkeypatch.setattr(manutencao.tempfile, "gettempdir", lambda: str(pasta))
     monkeypatch.setattr(manutencao, "_registrar", lambda t: None)
-    assert manutencao.limpar_temporarios(1) == (0, 0)
+    assert manutencao.limpar_temporarios(1, pastas=[str(pasta)]) == (0, 0)
     assert arq.exists()
 
 
@@ -397,3 +395,53 @@ def test_ia_sem_chave(monkeypatch):
     ia = IA(dict(PADRAO))
     assert not ia.disponivel and "chave" in ia.erro
     assert "chave" in ia.descrever_imagem(b"x")
+
+
+# ------------------------------------------------------------- microfone
+def test_microfone_sounddevice_com_reconhecedor_real(monkeypatch):
+    """Áudio sintético: silêncio, 'fala' (onda forte), silêncio."""
+    sr = pytest.importorskip("speech_recognition")
+    import math
+    import struct
+    from assistente import microfone
+
+    taxa, bloco = 16000, 1024
+    amostras = [0] * taxa                                   # 1 s silêncio
+    amostras += [int(12000 * math.sin(2 * math.pi * 440 * i / taxa)) for i in range(taxa)]
+    amostras += [0] * (2 * taxa)                            # 2 s silêncio
+    audio = struct.pack(f"<{len(amostras)}h", *amostras)
+
+    class FluxoFalso:
+        def __init__(self, **kw):
+            assert kw["dtype"] == "int16" and kw["channels"] == 1
+            self.pos = 0
+
+        def start(self):
+            pass
+
+        def stop(self):
+            pass
+
+        def close(self):
+            pass
+
+        def read(self, n):
+            pedaco = audio[self.pos:self.pos + 2 * n]
+            self.pos += 2 * n
+            if len(pedaco) < 2 * n:
+                pedaco += b"\0" * (2 * n - len(pedaco))
+            return memoryview(pedaco), False
+
+    class SdFalso:
+        RawInputStream = FluxoFalso
+
+    monkeypatch.setattr(microfone, "sounddevice", SdFalso)
+    rec = sr.Recognizer()
+    rec.energy_threshold = 300
+    rec.dynamic_energy_threshold = False
+    rec.pause_threshold = 0.5
+    with microfone.MicrofoneSD(taxa, bloco) as fonte:
+        gravado = rec.listen(fonte, timeout=3, phrase_time_limit=5)
+    assert isinstance(gravado, sr.AudioData)
+    segundos = len(gravado.frame_data) / (taxa * 2)
+    assert 0.9 < segundos < 2.5, segundos
