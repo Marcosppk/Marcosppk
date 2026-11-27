@@ -1,0 +1,53 @@
+name: Assistente Bit - teste no Windows
+
+on:
+  push:
+    paths:
+      - "assistente-bit/**"
+      - ".github/workflows/assistente-bit.yml"
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        working-directory: assistente-bit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Instalar dependências (uma por uma, como o iniciar.bat)
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          $falhas = @()
+          foreach ($pacote in Get-Content requirements.txt) {
+            if (-not $pacote.Trim()) { continue }
+            python -m pip install "$pacote"
+            if ($LASTEXITCODE -ne 0) { $falhas += $pacote }
+          }
+          python -m pip install pytest
+          "### Python ${{ matrix.python }}: pacotes que falharam na instalação" >> $env:GITHUB_STEP_SUMMARY
+          if ($falhas.Count -eq 0) { "nenhum" >> $env:GITHUB_STEP_SUMMARY }
+          else { $falhas | ForEach-Object { "- $_" >> $env:GITHUB_STEP_SUMMARY } }
+
+      - name: Testes automáticos
+        run: python -m pytest -q testes
+
+      - name: Teste de fumaça no Windows
+        run: python testes/smoke_windows.py resultado_smoke
+
+      - name: Guardar relatório e foto da tela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-windows-python-${{ matrix.python }}
+          path: assistente-bit/resultado_smoke

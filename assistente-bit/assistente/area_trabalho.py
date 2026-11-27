@@ -31,22 +31,29 @@ def _posicoes_uia():
         return {}
     posicoes = {}
     try:
-        raiz = auto.GetRootControl()
-        for classe in ("Progman", "WorkerW"):
-            painel = raiz.PaneControl(searchDepth=1, ClassName=classe)
-            if not painel.Exists(0.2, 0):
-                continue
-            lista = painel.ListControl(searchDepth=3, ClassName="SysListView32")
-            if not lista.Exists(0.2, 0):
-                continue
-            for item in lista.GetChildren():
-                r = item.BoundingRectangle
-                if r.width() > 0:
-                    posicoes[item.Name] = ((r.left + r.right) // 2, (r.top + r.bottom) // 2)
-            if posicoes:
-                break
+        with auto.UIAutomationInitializerInThread():
+            posicoes = _ler_lista(auto)
     except Exception as erro:
         print(f"[area_trabalho] não consegui ler posições: {erro}")
+    return posicoes
+
+
+def _ler_lista(auto):
+    """Os ícones ficam numa lista (SysListView32) dentro da janela Progman,
+    ou de uma das várias janelas WorkerW, dependendo do papel de parede."""
+    posicoes = {}
+    for janela in auto.GetRootControl().GetChildren():
+        if janela.ClassName not in ("Progman", "WorkerW"):
+            continue
+        lista = janela.ListControl(searchDepth=3, ClassName="SysListView32")
+        if not lista.Exists(0.2, 0):
+            continue
+        for item in lista.GetChildren():
+            r = item.BoundingRectangle
+            if r.width() > 0:
+                posicoes[item.Name] = ((r.left + r.right) // 2, (r.top + r.bottom) // 2)
+        if posicoes:
+            break
     return posicoes
 
 

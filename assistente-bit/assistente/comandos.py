@@ -24,6 +24,7 @@ ARTIGO = r"(?:o |a |os |as |um |uma |no |na |do |da |pro |pra |para o |para a )?
 # (ação, expressão regular sobre o texto normalizado). A ordem importa:
 # os padrões mais específicos vêm antes dos genéricos.
 PADROES = [
+    ("encerrar", r"^(desliga|desligar|desligue|encerra|encerrar|encerre|fecha|fechar|feche|sair|sai)( d?o)? (assistente|bit|robo|programa)$"),
     ("calar", r"^(para|pare|parar|silencio|cala|cale|chega|quieto)( a boca| de falar)?$"),
     ("repetir", r"^(repete|repita|repetir|de novo|fala de novo|o que voce disse)\b"),
     ("ajuda", r"^(ajuda|socorro me ajuda|o que voce (faz|sabe fazer)|quais (sao )?(os )?comandos|comandos)\b"),
@@ -54,7 +55,7 @@ AJUDA = (
     "relatório; liste a área de trabalho; vá até a lixeira; clique no Word. "
     "Para cuidar do computador: status do computador; processos pesados; limpar "
     "temporários; esvaziar lixeira; fazer manutenção. Também: que horas são, repita, "
-    "pare. Atalhos de teclado, todos com Control e Alt: Espaço para falar comigo, "
+    "pare, e desligar assistente. Atalhos de teclado, todos com Control e Alt: Espaço para falar comigo, "
     "C para digitar um comando, D para descrever a cena, L para ler texto, T para "
     "descrever a tela, S para o status, R para repetir, X para eu parar de falar, e A "
     "para esta ajuda. Se eu não entender, eu pergunto à inteligência artificial."
@@ -75,12 +76,13 @@ def interpretar_local(frase):
 
 
 class Assistente:
-    def __init__(self, cfg, fala, ia, programas, robo=None):
+    def __init__(self, cfg, fala, ia, programas, robo=None, ao_encerrar=None):
         self.cfg = cfg
         self.fala = fala
         self.ia = ia
         self.programas = programas
         self.robo = robo
+        self.ao_encerrar = ao_encerrar
         self.pendente = None      # ("escolha", itens, acao) ou ("confirmar", funcao)
         self._fila = queue.Queue()
         self._ultima_descricao = False
@@ -178,6 +180,12 @@ class Assistente:
         metodo(alvo)
 
     # --- fala e tempo
+    def _a_encerrar(self, _):
+        if not self.ao_encerrar:
+            return
+        self.pendente = ("confirmar", self.ao_encerrar)
+        self.fala.dizer("Quer mesmo desligar o assistente? Diga sim ou não.")
+
     def _a_calar(self, _):
         self.fala.calar()
 

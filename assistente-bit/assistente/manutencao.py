@@ -122,6 +122,12 @@ def limpar_temporarios(idade_horas=24):
             pastas.add(os.path.join(local, "Temp"))
             pastas.add(os.path.join(local, r"Microsoft\Windows\INetCache"))
             pastas.add(os.path.join(local, "CrashDumps"))
+    # trava de segurança: só mexe em pastas que são claramente temporárias
+    # (olha o nome da própria pasta, não o caminho inteiro)
+    pastas = {p for p in pastas
+              if any(t in os.path.basename(os.path.normpath(p)).lower()
+                     for t in ("temp", "tmp", "cache", "crashdumps"))
+              and len(os.path.normpath(p).split(os.sep)) >= 3}
     limite = time.time() - idade_horas * 3600
     liberado, quantos = 0, 0
     for pasta in pastas:

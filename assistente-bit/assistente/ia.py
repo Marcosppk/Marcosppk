@@ -5,6 +5,7 @@ A chave fica na variável de ambiente ANTHROPIC_API_KEY (nunca no código).
 """
 import base64
 import json
+import os
 
 try:
     import anthropic
@@ -65,7 +66,7 @@ ACOES = [
     "robo_abrir_icone", "listar_area_trabalho", "status_computador",
     "manutencao_completa", "limpar_temporarios", "esvaziar_lixeira",
     "processos_pesados", "hora", "data", "conversar", "ajuda", "repetir",
-    "calar", "desconhecido",
+    "calar", "encerrar", "desconhecido",
 ]
 
 ESQUEMA_COMANDO = {
@@ -93,9 +94,14 @@ class IA:
             self.erro = "A biblioteca anthropic não está instalada."
             return
         try:
-            self.cliente = anthropic.Anthropic()
+            if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+                self.erro = ("a chave da IA não foi configurada. Grave a variável "
+                             "ANTHROPIC_API_KEY, como explica o guia de instalação.")
+                return
+            # 90 s por tentativa: a pessoa está esperando, sem ver a tela
+            self.cliente = anthropic.Anthropic(timeout=90.0, max_retries=2)
         except Exception as e:
-            self.erro = f"Não encontrei a chave da IA ({e})."
+            self.erro = f"não consegui ligar a IA ({e})."
 
     @property
     def disponivel(self):
@@ -124,8 +130,13 @@ class IA:
             return None, f"A IA recusou o pedido: {e.message}"
         except anthropic.APIStatusError as e:
             return None, f"A IA deu um erro, código {e.status_code}. Tente de novo."
+        except anthropic.APITimeoutError:
+            return None, "A IA demorou demais para responder. Tente de novo."
         except anthropic.APIConnectionError:
             return None, "Sem conexão com a internet para usar a IA."
+        except anthropic.AnthropicError as e:
+            print(f"[ia] erro: {e!r}")
+            return None, "Não consegui usar a IA agora."
         if resposta.stop_reason == "refusal":
             return resposta, "A IA preferiu não responder a esse pedido."
         texto = " ".join(b.text for b in resposta.content if b.type == "text").strip()
