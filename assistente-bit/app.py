@@ -125,9 +125,36 @@ def configurar_registro():
     except OSError:
         return
     arquivo.write(f"\n===== início {datetime.datetime.now():%Y-%m-%d %H:%M:%S} =====\n")
-    if sys.stdout is None or not sys.stdout.isatty():
-        sys.stdout = arquivo
-        sys.stderr = arquivo
+    # sempre grava no arquivo; se houver uma janela de terminal, mostra lá também
+    sys.stdout = _Duplicador(arquivo, sys.stdout)
+    sys.stderr = _Duplicador(arquivo, sys.stderr)
+
+
+class _Duplicador:
+    """Escreve no arquivo de registro e, se existir, também no terminal."""
+
+    def __init__(self, arquivo, terminal):
+        self.arquivo, self.terminal = arquivo, terminal
+
+    def write(self, texto):
+        for destino in (self.arquivo, self.terminal):
+            if destino is not None:
+                try:
+                    destino.write(texto)
+                except Exception:
+                    pass
+        return len(texto)
+
+    def flush(self):
+        for destino in (self.arquivo, self.terminal):
+            if destino is not None:
+                try:
+                    destino.flush()
+                except Exception:
+                    pass
+
+    def isatty(self):
+        return False
 
 
 def ja_esta_aberto():

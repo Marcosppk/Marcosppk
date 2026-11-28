@@ -211,7 +211,7 @@ try {
     if ($Teste) {
         $env:ASSISTENTE_TESTE_SEGUNDOS = '8'
         $proc = Start-Process -FilePath $vpy -ArgumentList "`"$app`"" -WorkingDirectory $Destino -PassThru -Wait
-        Falar "Teste: o assistente fechou com c{o''}digo $($proc.ExitCode)."
+        Falar "Teste: o assistente fechou com c{o'}digo $($proc.ExitCode)."
         exit $proc.ExitCode
     }
     Falar 'Instala{c,}{a~}o conclu{i''}da! Vou ligar o Assistente Bit agora. Para pedir ajuda a ele, tecle Control Alt A.'
