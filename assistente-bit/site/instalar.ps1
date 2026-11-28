@@ -19,7 +19,7 @@ $Destino = Join-Path $env:LOCALAPPDATA 'AssistenteBit'
 $mapa = [ordered]@{
     '{a~}' = 0xE3; '{o~}' = 0xF5; '{a''}' = 0xE1; '{e''}' = 0xE9; '{i''}' = 0xED
     '{o''}' = 0xF3; '{u''}' = 0xFA; '{e^}' = 0xEA; '{a^}' = 0xE2; '{o^}' = 0xF4
-    '{c,}' = 0xE7; '{A''}' = 0xC1; '{E''}' = 0xC9
+    '{c,}' = 0xE7
 }
 function T([string]$s) {
     foreach ($k in $mapa.Keys) { $s = $s.Replace($k, [string][char]$mapa[$k]) }
