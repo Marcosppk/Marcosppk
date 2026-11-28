@@ -60,7 +60,7 @@ class JanelaDigitar:
         """O Windows não deixa um programa em segundo plano pegar o foco.
 
         Truque conhecido: simular um toque na tecla Alt antes de pedir o foco.
-        Sem isto, o que o Ricardo digitasse poderia ir para outra janela.
+        Sem isto, o que a pessoa digitasse poderia ir para outra janela.
         """
         if not EH_WINDOWS:
             return
