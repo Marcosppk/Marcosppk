@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente Bit — Instalação</title>
+<meta name="description" content="Instalação assistida do Assistente Bit: assistente de acessibilidade por voz para Windows, com descrição da webcam, comandos de voz e um robozinho roraimense.">
+<style>
+  :root {
+    --fundo: #f6f8fb; --cartao: #ffffff; --texto: #0f2233; --suave: #3c5468;
+    --azul: #1667b8; --azul-forte: #0d4f91; --verde: #1a7f45; --borda: #c9d6e3;
+    --foco: #ffbf00; --codigo: #eef3f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #0d1620; --cartao: #15222f; --texto: #eef4fa; --suave: #b7c8d8;
+      --azul: #6fb3ff; --azul-forte: #9cccff; --verde: #5fd18f; --borda: #2e4356;
+      --foco: #ffd24d; --codigo: #1d2e3e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #0d1620; --cartao: #15222f; --texto: #eef4fa; --suave: #b7c8d8;
+    --azul: #6fb3ff; --azul-forte: #9cccff; --verde: #5fd18f; --borda: #2e4356;
+    --foco: #ffd24d; --codigo: #1d2e3e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 1.2rem/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  a { color: var(--azul); }
+  :focus-visible { outline: 4px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+  .pular {
+    position: absolute; left: -9999px; top: 8px; background: var(--foco); color: #000;
+    padding: 10px 16px; font-weight: 700; z-index: 10;
+  }
+  .pular:focus { left: 16px; }
+  header {
+    background: linear-gradient(180deg, #2b8fd6 0 33%, #ffffff 33% 66%, #1f9d55 66% 100%);
+    border-bottom: 4px solid #d62828;
+  }
+  .faixa { max-width: 860px; margin: 0 auto; padding: 22px 16px; display: flex; gap: 20px; align-items: center; }
+  .faixa h1 {
+    margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; color: #0b2239;
+    background: rgba(255,255,255,.88); padding: 8px 16px; border-radius: 12px;
+  }
+  .faixa h1 small { display: block; font-size: .5em; font-weight: 500; color: #2f4a60; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  section {
+    background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px;
+    padding: 20px 22px; margin: 18px 0;
+  }
+  h2 { margin: 0 0 8px; font-size: 1.5rem; color: var(--azul-forte); }
+  ol li, ul li { margin: 8px 0; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 4px; }
+  .botao {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px 22px;
+    border-radius: 12px; border: 2px solid var(--azul); background: var(--azul); color: #fff;
+    font-family: inherit; font-size: 1.15rem; font-weight: 700; line-height: 1.2;
+    text-decoration: none; cursor: pointer;
+  }
+  .botao.secundario { background: transparent; color: var(--azul); }
+  .botao.verde { background: var(--verde); border-color: var(--verde); }
+  code, .comando {
+    font-family: Consolas, "Cascadia Mono", monospace; background: var(--codigo);
+    border-radius: 6px; padding: 2px 6px; font-size: .95em;
+  }
+  .comando { display: block; padding: 12px; overflow-wrap: anywhere; user-select: all; margin: 10px 0; }
+  kbd {
+    font-family: inherit; font-weight: 700; border: 1px solid var(--borda);
+    border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; background: var(--codigo);
+  }
+  .nota { color: var(--suave); font-size: 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  #aviso { min-height: 1.6em; font-weight: 600; color: var(--verde); }
+  footer { max-width: 860px; margin: 0 auto; padding: 8px 16px 40px; color: var(--suave); font-size: 1rem; }
+  .robo { flex: 0 0 auto; width: 92px; height: 108px; }
+  @media (max-width: 520px) {
+    .robo { display: none; }
+    .faixa h1 small { font-size: .55em; }
+    .botao { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bandeira { animation: tremular 1.6s ease-in-out infinite; transform-origin: left center; }
+    @keyframes tremular { 50% { transform: skewY(-6deg); } }
+  }
+</style>
+</head>
+<body>
+<a class="pular" href="#instalar">Pular para a instalação</a>
+
+<header>
+  <div class="faixa">
+    <svg class="robo" viewBox="0 0 110 130" role="img" aria-label="Desenho do robozinho Bit, com a bandeira de Roraima, o Monte Roraima no peito e rodas verdes">
+      <line x1="55" y1="4" x2="55" y2="28" stroke="#6b4f2a" stroke-width="2"/>
+      <g class="bandeira">
+        <rect x="56" y="4" width="30" height="6" fill="#2b8fd6"/>
+        <rect x="56" y="10" width="30" height="6" fill="#fff"/>
+        <rect x="56" y="16" width="30" height="6" fill="#1f9d55"/>
+        <line x1="56" y1="16" x2="86" y2="16" stroke="#d62828" stroke-width="2"/>
+        <polygon points="71,8 72.3,11.3 75.8,11.4 73,13.5 74,16.8 71,14.8 68,16.8 69,13.5 66.2,11.4 69.7,11.3" fill="#ffd60a" stroke="#b8860b" stroke-width=".5"/>
+      </g>
+      <rect x="25" y="28" width="60" height="42" fill="#2b8fd6" stroke="#123b5c" stroke-width="2"/>
+      <circle cx="44" cy="47" r="8" fill="#fff" stroke="#0b2239"/><circle cx="44" cy="47" r="3" fill="#0b2239"/>
+      <circle cx="66" cy="47" r="8" fill="#fff" stroke="#0b2239"/><circle cx="66" cy="47" r="3" fill="#0b2239"/>
+      <path d="M42 59 Q55 68 68 59" fill="none" stroke="#0b2239" stroke-width="2"/>
+      <rect x="32" y="72" width="46" height="32" fill="#fff" stroke="#123b5c" stroke-width="2"/>
+      <rect x="33" y="93" width="44" height="10" fill="#1f9d55"/>
+      <line x1="33" y1="93" x2="77" y2="93" stroke="#d62828" stroke-width="2"/>
+      <polygon points="37,93 42,84 44,80 64,80 67,84 73,93" fill="#4a6b3a" stroke="#2f4625"/>
+      <polygon points="54,71.5 55,74 57.5,74 55.5,75.6 56.2,78 54,76.6 51.8,78 52.5,75.6 50.5,74 53,74" fill="#ffd60a"/>
+      <line x1="78" y1="80" x2="96" y2="70" stroke="#123b5c" stroke-width="4"/>
+      <line x1="32" y1="80" x2="18" y2="94" stroke="#123b5c" stroke-width="4"/>
+      <circle cx="38" cy="112" r="13" fill="#263238"/><circle cx="38" cy="112" r="9" fill="#1f9d55"/><circle cx="38" cy="112" r="3" fill="#ffd60a"/>
+      <circle cx="72" cy="112" r="13" fill="#263238"/><circle cx="72" cy="112" r="9" fill="#1f9d55"/><circle cx="72" cy="112" r="3" fill="#ffd60a"/>
+    </svg>
+    <h1>Assistente Bit<small>Instalação assistida — feita para ser usada sem enxergar a tela</small></h1>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section aria-labelledby="t-ouvir">
+    <h2 id="t-ouvir">Ouvir esta página</h2>
+    <p>Se você não enxerga a tela, aperte o botão abaixo e eu leio as instruções em voz alta.</p>
+    <div class="botoes">
+      <button class="botao verde" id="ouvir" type="button">🔊 Ouvir as instruções</button>
+      <button class="botao secundario" id="parar" type="button">Parar a leitura</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="t-oque">
+    <h2 id="t-oque">O que é o Assistente Bit</h2>
+    <p>Um assistente para Windows, feito para pessoas cegas e com mobilidade reduzida. Tudo funciona por <strong>voz</strong> ou pelo <strong>teclado</strong>, e tudo que ele faz é <strong>falado em voz alta</strong>. Funciona junto com o DOSVOX e com outros leitores de tela.</p>
+    <ul>
+      <li>Descreve o que a <strong>webcam</strong> está vendo e lê papéis, livros e rótulos.</li>
+      <li>Abre <strong>programas e arquivos</strong> por comando de voz.</li>
+      <li>Um <strong>robozinho</strong> roraimense anda pela área de trabalho até os ícones.</li>
+      <li>Faz a <strong>manutenção preventiva</strong> do computador e avisa quando algo precisa de atenção.</li>
+    </ul>
+  </section>
+
+  <section id="instalar" aria-labelledby="t-instalar" tabindex="-1">
+    <h2 id="t-instalar">Instalar — jeito mais fácil</h2>
+    <p>O instalador <strong>fala cada passo</strong> e só usa o teclado. Ele instala o Python se precisar, baixa o assistente, pergunta o nome da pessoa e a chave da inteligência artificial, cria os atalhos e liga o Bit.</p>
+    <ol>
+      <li>Aperte o botão <strong>Baixar o instalador</strong>.</li>
+      <li>Abra o arquivo baixado, <code>instalar-assistente-bit.bat</code>.</li>
+      <li>Se o Windows mostrar <em>“O Windows protegeu o computador”</em>, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>. Esse aviso é visual: talvez seja preciso ajuda de alguém que enxerga só nesta etapa.</li>
+      <li>Escute o instalador e responda pelo teclado. Leva alguns minutos.</li>
+    </ol>
+    <div class="botoes">
+      <a class="botao" href="instalar-assistente-bit.bat" download>⬇ Baixar o instalador</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-teclado">
+    <h2 id="t-teclado">Instalar só pelo teclado, sem nenhum aviso visual</h2>
+    <p>Este jeito não mostra o aviso do Windows e pode ser feito por quem não enxerga:</p>
+    <ol>
+      <li>Aperte <kbd>Windows</kbd> + <kbd>R</kbd>.</li>
+      <li>Digite (ou cole) o comando abaixo e aperte <kbd>Enter</kbd>.</li>
+      <li>O instalador começa a falar.</li>
+    </ol>
+    <code class="comando" id="comando">powershell -ep bypass -c "[Net.ServicePointManager]::SecurityProtocol='Tls12';iex(New-Object Net.WebClient).DownloadString('__ENDERECO_BASE__/i')"</code>
+    <div class="botoes">
+      <button class="botao secundario" id="copiar" type="button">Copiar o comando</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-depois">
+    <h2 id="t-depois">Depois de instalado</h2>
+    <p>Diga <strong>“Bit”</strong> e o pedido — por exemplo, <em>“Bit, que horas são?”</em> — ou use os atalhos:</p>
+    <table>
+      <caption class="nota" style="text-align:left">Atalhos de teclado (todos com Control e Alt)</caption>
+      <thead><tr><th scope="col">Atalho</th><th scope="col">O que faz</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espaço</kbd></td><td>Falar um comando</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></td><td>Digitar um comando</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></td><td>Descrever o que a webcam vê</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd></td><td>Ler um texto pela webcam</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Descrever a tela</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td>Estado do computador</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td>Repetir a última fala</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>X</kbd></td><td>Parar de falar</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd></td><td>Ajuda</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="t-chave">
+    <h2 id="t-chave">Chave da inteligência artificial</h2>
+    <p>Para descrever a webcam e conversar, o assistente usa a IA Claude, que é paga conforme o uso (cada descrição custa centavos). Crie a chave em <a href="https://console.anthropic.com/">console.anthropic.com</a>. O instalador pergunta por ela; se não tiver agora, rode o instalador de novo depois. Sem a chave, os comandos de voz, o robô e a manutenção continuam funcionando.</p>
+    <p class="nota">Nunca envie a chave por mensagem: ela funciona como uma senha.</p>
+  </section>
+
+  <section aria-labelledby="t-manual">
+    <h2 id="t-manual">Instalação manual</h2>
+    <p>Se preferir, baixe o programa, extraia e dê dois cliques em <code>iniciar.bat</code>. É preciso ter o Python instalado.</p>
+    <div class="botoes">
+      <a class="botao secundario" href="AssistenteBit-instalador.zip" download>Baixar o programa (ZIP)</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-privacidade">
+    <h2 id="t-privacidade">Privacidade</h2>
+    <p>As imagens da webcam e da tela só são enviadas para a IA quando a pessoa pede uma descrição, e nada é gravado. O nome e o perfil da pessoa ficam só no computador dela.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Assistente Bit · versão __VERSAO__ · Requer Windows 10 ou 11.</p>
+</footer>
+
+<script>
+  (function () {
+    var aviso = document.getElementById("aviso");
+    var falar = "speechSynthesis" in window;
+
+    function vozPortugues() {
+      var vozes = window.speechSynthesis.getVoices();
+      return vozes.find(function (v) { return /pt[-_]BR/i.test(v.lang); }) ||
+             vozes.find(function (v) { return /^pt/i.test(v.lang); }) || null;
+    }
+
+    function textoParaLer() {
+      var partes = [];
+      document.querySelectorAll("main section").forEach(function (s) {
+        if (s.querySelector("#ouvir")) return;
+        s.querySelectorAll("h2, p, li, tr").forEach(function (el) {
+          if (el.closest("table") && el.tagName !== "TR") return;
+          partes.push(el.innerText.replace(/\s+/g, " ").replace(/\+/g, " mais "));
+        });
+      });
+      var cmd = document.getElementById("comando");
+      return partes.join(". ").replace(cmd.innerText, "o comando que está na página");
+    }
+
+    document.getElementById("ouvir").addEventListener("click", function () {
+      if (!falar) { aviso.textContent = "Este navegador não sabe ler em voz alta."; return; }
+      window.speechSynthesis.cancel();
+      var frase = new SpeechSynthesisUtterance(textoParaLer());
+      frase.lang = "pt-BR";
+      var voz = vozPortugues();
+      if (voz) frase.voice = voz;
+      frase.rate = 1;
+      window.speechSynthesis.speak(frase);
+      aviso.textContent = "Lendo as instruções. Aperte Parar a leitura para interromper.";
+    });
+
+    document.getElementById("parar").addEventListener("click", function () {
+      if (falar) window.speechSynthesis.cancel();
+      aviso.textContent = "Leitura interrompida.";
+    });
+
+    document.getElementById("copiar").addEventListener("click", function () {
+      var texto = document.getElementById("comando").innerText;
+      var feito = function () { aviso.textContent = "Comando copiado. Agora aperte Windows mais R, cole com Control V e aperte Enter."; };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto).then(feito, function () {
+          aviso.textContent = "Não consegui copiar. Selecione o comando e copie com Control C.";
+        });
+      } else {
+        aviso.textContent = "Selecione o comando e copie com Control C.";
+      }
+    });
+  })();
+</script>
+</body>
+</html>

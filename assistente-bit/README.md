@@ -84,3 +84,11 @@ assistente/
 app.py             liga tudo e registra os atalhos
 ```
 Testes: `python -m pytest testes`
+
+## Página de instalação assistida (para publicar)
+A pasta `site/` gera uma página de download acessível e um instalador que **fala cada passo** e só usa o teclado (instala o Python se preciso, baixa o assistente, pergunta nome e chave da IA, cria atalhos e liga o Bit; sem senha de administrador).
+
+```
+python site/montar.py https://bit.concordy.dev.br
+```
+Isso cria `site/publicar/` (página, instalador `.bat`, o arquivo `i` para o comando do Win+R e o ZIP do programa). Publique essa pasta no endereço informado. O endereço precisa ser o mesmo onde a pasta ficar, porque o instalador baixa o ZIP de lá.
