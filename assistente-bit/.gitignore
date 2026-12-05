@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+config.json
+historico_manutencao.log
+.pytest_cache/
+assistente.log
+assistente.log.antigo
+falhas_instalacao.txt
+resultado_smoke/
+site/publicar/
