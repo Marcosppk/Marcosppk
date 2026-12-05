@@ -9,5 +9,9 @@
   },
   "enabledPlugins": {
     "oh-my-claudecode@omc": true
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node \"$(git rev-parse --show-toplevel)/.claude/hud/omc-hud.mjs\""
   }
 }
