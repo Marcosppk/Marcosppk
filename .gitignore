@@ -1,0 +1,6 @@
+# Arquivos locais do oh-my-claudecode (OMC).
+# .omc/skills/ continua no repositório para skills do projeto.
+.omc/*
+!.omc/skills/
+!.omc/skills/**
+.omx/
